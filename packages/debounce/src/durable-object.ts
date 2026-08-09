@@ -124,6 +124,11 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     return this.status();
   }
 
+  /**
+   * Records an event on this key: starts a debounce window, or pushes an existing one out by
+   * another quiet period (up to `maxWaitMs`). While an execution is in flight the signal is
+   * queued for after it rather than starting a competing one.
+   */
   async signal(): Promise<DebounceAndLeaseStatus> {
     const kv = this.ctx.storage.kv;
     const now = Date.now();
@@ -166,6 +171,10 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     return Math.min(quietDeadline, pendingSince + this.config.maxWaitMs);
   }
 
+  /**
+   * Runs a pending key's action now, abandoning the rest of its quiet period. A no-op on an idle
+   * key; queued like `signal()` while an execution is in flight.
+   */
   async flush(): Promise<DebounceAndLeaseStatus> {
     const kv = this.ctx.storage.kv;
     const state = kv.get<string>(KEYS.state);
@@ -181,6 +190,10 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     return this.status();
   }
 
+  /**
+   * A snapshot of this key: its state, the deadline relevant to that state, and whether a
+   * signal()/flush() is coalesced behind a running execution. Narrow on `state`.
+   */
   async status(): Promise<DebounceAndLeaseStatus> {
     const kv = this.ctx.storage.kv;
     const state = kv.get<string>(KEYS.state);
@@ -221,6 +234,11 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     };
   }
 
+  /**
+   * The platform's alarm callback, and the key's only timer: one alarm serves both the debounce
+   * deadline and the lease deadline, dispatching on the current state. Not for calling directly.
+   * A subclass overriding this must call `super.alarm()`, or the key stops advancing entirely.
+   */
   override async alarm(_alarmInfo?: AlarmInvocationInfo): Promise<void> {
     const kv = this.ctx.storage.kv;
     const now = Date.now();
@@ -269,6 +287,11 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     await this.ctx.storage.deleteAlarm();
   }
 
+  /**
+   * Takes the key from pending (or an expired claim) to "claimed" under a fresh epoch, arms the
+   * lease alarm, and starts the action. All the bookkeeping happens in one synchronous `kv` turn
+   * before the first await, so the input gate makes the claim atomic against concurrent callers.
+   */
   private async claimAndRun(): Promise<void> {
     const kv = this.ctx.storage.kv;
     const now = Date.now();
@@ -286,6 +309,11 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     this.ctx.waitUntil(this.runAndFinish(myEpoch));
   }
 
+  /**
+   * Runs the consumer's action, then releases the claim either way. The two try blocks are
+   * separate so a throwing `run()` still reaches `finishClaim()` rather than leaving the key
+   * claimed until its lease expires.
+   */
   private async runAndFinish(myEpoch: number): Promise<void> {
     try {
       await this.run(this.key, myEpoch);
@@ -321,6 +349,11 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     }
   }
 
+  /**
+   * Releases the claim this epoch owns, returning the key to idle and honoring anything that
+   * coalesced behind it. No-ops if a reclaim has already superseded `myEpoch` — that is the
+   * fence stopping a late invocation clobbering newer state.
+   */
   private async finishClaim(myEpoch: number): Promise<void> {
     const kv = this.ctx.storage.kv;
     if (kv.get<number>(KEYS.claimEpoch) !== myEpoch) {
