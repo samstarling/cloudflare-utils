@@ -11,7 +11,11 @@
     "not_found_handling": "single-page-application"
   },
   "durable_objects": {
-    "bindings": [{ "name": "DEBOUNCE", "class_name": "ExampleDebounceAndLease" }]
+    "bindings": [
+      { "name": "DEBOUNCE", "class_name": "ExampleDebounceAndLease" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExampleDebounceAndLease"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ExampleDebounceAndLease"] }
+  ]
 }

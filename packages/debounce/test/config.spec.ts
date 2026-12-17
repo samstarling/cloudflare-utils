@@ -23,15 +23,24 @@ class ProbeDebounceAndLease extends DebounceAndLease {
  * whatever config it likes.
  */
 async function withRealState<R>(
-  fn: (build: (config: DebounceAndLeaseConfig, ctx?: DurableObjectState) => void) => R,
+  fn: (
+    build: (config: DebounceAndLeaseConfig, ctx?: DurableObjectState) => void,
+  ) => R,
 ) {
-  const stub = env.TEST_DEBOUNCE.getByName(`config-${Math.random().toString(36).slice(2)}`);
+  const stub = env.TEST_DEBOUNCE.getByName(
+    `config-${Math.random().toString(36).slice(2)}`,
+  );
   return runInDurableObject(stub, (_instance, state) =>
-    fn((config, ctx) => void new ProbeDebounceAndLease(ctx ?? state, {}, config)),
+    fn(
+      (config, ctx) => void new ProbeDebounceAndLease(ctx ?? state, {}, config),
+    ),
   );
 }
 
-const VALID = { quietPeriodMs: 30, leaseDurationMs: 80 } satisfies DebounceAndLeaseConfig;
+const VALID = {
+  quietPeriodMs: 30,
+  leaseDurationMs: 80,
+} satisfies DebounceAndLeaseConfig;
 
 describe("config validation", () => {
   it("rejects a non-positive quietPeriodMs", async () => {
@@ -64,7 +73,9 @@ describe("config validation", () => {
       // 0 means "give up on the first lease expiry" and Infinity means "reclaim forever" — both
       // are documented, supported values rather than mistakes.
       expect(() => build({ ...VALID, maxReclaims: 0 })).not.toThrow();
-      expect(() => build({ ...VALID, maxReclaims: Number.POSITIVE_INFINITY })).not.toThrow();
+      expect(() =>
+        build({ ...VALID, maxReclaims: Number.POSITIVE_INFINITY }),
+      ).not.toThrow();
     });
   });
 

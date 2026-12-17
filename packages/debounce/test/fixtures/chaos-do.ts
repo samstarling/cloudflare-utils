@@ -31,7 +31,9 @@ export class ChaosDebounceAndLease extends DebounceAndLease<Env> {
 
   async getHistory(): Promise<ChaosRecord[]> {
     const records: ChaosRecord[] = [];
-    for (const [, value] of this.ctx.storage.kv.list<ChaosRecord>({ prefix: RECORD_PREFIX })) {
+    for (const [, value] of this.ctx.storage.kv.list<ChaosRecord>({
+      prefix: RECORD_PREFIX,
+    })) {
       records.push(value);
     }
     return records.sort((a, b) => a.epoch - b.epoch);
@@ -43,7 +45,9 @@ export class ChaosDebounceAndLease extends DebounceAndLease<Env> {
 
   private nextRandom(): number {
     const kv = this.ctx.storage.kv;
-    const { value, nextState } = mulberry32Step(kv.get<number>(RNG_STATE_KEY) ?? 0);
+    const { value, nextState } = mulberry32Step(
+      kv.get<number>(RNG_STATE_KEY) ?? 0,
+    );
     kv.put(RNG_STATE_KEY, nextState);
     return value;
   }
@@ -62,13 +66,20 @@ export class ChaosDebounceAndLease extends DebounceAndLease<Env> {
       return new Promise(() => {});
     }
     if (roll < 0.3) {
-      kv.put<ChaosRecord>(recordKey, { epoch, startedAt, endedAt: Date.now(), outcome: "threw" });
+      kv.put<ChaosRecord>(recordKey, {
+        epoch,
+        startedAt,
+        endedAt: Date.now(),
+        outcome: "threw",
+      });
       throw new Error("chaos: simulated failure");
     }
     if (roll < 0.45) {
       // Slow-succeed: outlives the lease, so a reclaim supersedes it before it resolves —
       // exercises the fencing-token guard against a belated finishClaim().
-      const slowDelay = Math.floor(CHAOS_LEASE_DURATION_MS * (1.2 + this.nextRandom() * 1.5));
+      const slowDelay = Math.floor(
+        CHAOS_LEASE_DURATION_MS * (1.2 + this.nextRandom() * 1.5),
+      );
       await new Promise((resolve) => setTimeout(resolve, slowDelay));
       kv.put<ChaosRecord>(recordKey, {
         epoch,

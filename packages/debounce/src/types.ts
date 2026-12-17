@@ -42,7 +42,11 @@ export interface DebounceAndLeaseConfig {
   onExhausted?: (key: string, reclaimCount: number) => void;
 }
 
-export type DebounceAndLeaseState = "idle" | "pending" | "claimed" | "exhausted";
+export type DebounceAndLeaseState =
+  | "idle"
+  | "pending"
+  | "claimed"
+  | "exhausted";
 
 interface DebounceAndLeaseStatusBase {
   key: string;

@@ -90,7 +90,9 @@ describe("max wait", () => {
     await stub.signal();
     const pending = await stub.signal();
     if (pending.state !== "pending") throw new Error("expected pending status");
-    expect(pending.debounceDeadline).toBeLessThanOrEqual(Date.now() + QUIET_PERIOD_MS);
+    expect(pending.debounceDeadline).toBeLessThanOrEqual(
+      Date.now() + QUIET_PERIOD_MS,
+    );
 
     await wait(QUIET_PERIOD_MS + MARGIN_MS);
     await runDurableObjectAlarm(stub);
@@ -236,7 +238,8 @@ describe("crash self-healing", () => {
     await stub.signal();
     await stub.flush();
     const firstStatus = await stub.status();
-    if (firstStatus.state !== "claimed") throw new Error("expected claimed status");
+    if (firstStatus.state !== "claimed")
+      throw new Error("expected claimed status");
     const firstClaimedSince = firstStatus.since;
 
     await wait(LEASE_DURATION_MS + MARGIN_MS);
@@ -276,7 +279,8 @@ describe("giving up", () => {
     expect(await stub.getRunCount()).toBe(2); // no third run
     const exhausted = await stub.status();
     expect(exhausted.state).toBe("exhausted"); // terminal, not idle and not still "claimed"
-    if (exhausted.state !== "exhausted") throw new Error("expected exhausted status");
+    if (exhausted.state !== "exhausted")
+      throw new Error("expected exhausted status");
     expect(exhausted.reclaimCount).toBe(1);
     expect(await stub.getExhaustedEvents()).toEqual([{ key, reclaimCount: 1 }]);
   });
@@ -304,7 +308,8 @@ describe("giving up", () => {
     ]);
     const status = await stub.status();
     expect(status.state).toBe("exhausted"); // terminal, awaiting cancel()
-    if (status.state !== "exhausted") throw new Error("expected exhausted status");
+    if (status.state !== "exhausted")
+      throw new Error("expected exhausted status");
     expect(status.reclaimCount).toBe(DEFAULT_MAX_RECLAIMS);
   });
 

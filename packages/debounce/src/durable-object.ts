@@ -46,7 +46,9 @@ const KEYS = {
  * `new_sqlite_classes` migration (not `new_classes`) — this class relies on the
  * SQLite-backed synchronous `storage.kv` API for its concurrency guarantees.
  */
-export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env> {
+export abstract class DebounceAndLease<
+  Env = unknown,
+> extends DurableObject<Env> {
   protected readonly key: string;
 
   constructor(
@@ -63,7 +65,9 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     }
     this.key = ctx.id.name;
     if (config.quietPeriodMs <= 0 || config.leaseDurationMs <= 0) {
-      throw new Error("quietPeriodMs and leaseDurationMs must both be positive.");
+      throw new Error(
+        "quietPeriodMs and leaseDurationMs must both be positive.",
+      );
     }
     if (config.maxReclaims !== undefined && config.maxReclaims < 0) {
       throw new Error("maxReclaims must not be negative.");
@@ -153,7 +157,10 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     }
     // Read back rather than reusing `now`: on a signal that extends an existing pending window this
     // is the *original* pendingSince, which is what maxWaitMs is measured from.
-    const pendingSince = required(kv.get<number>(KEYS.pendingSince), KEYS.pendingSince);
+    const pendingSince = required(
+      kv.get<number>(KEYS.pendingSince),
+      KEYS.pendingSince,
+    );
     const deadline = this.debounceDeadlineFrom(now, pendingSince);
     kv.put(KEYS.debounceDeadline, deadline);
     await this.ctx.storage.setAlarm(deadline);
@@ -223,7 +230,8 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
         key: this.key,
         state: "exhausted",
         since: required(kv.get<number>(KEYS.claimedSince), KEYS.claimedSince),
-        reclaimCount: required(kv.get<number>(KEYS.reclaimCount), KEYS.reclaimCount) - 1,
+        reclaimCount:
+          required(kv.get<number>(KEYS.reclaimCount), KEYS.reclaimCount) - 1,
         coalescedPending,
       };
     }
@@ -245,7 +253,10 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     const state = kv.get<string>(KEYS.state);
 
     if (state === "pending") {
-      const deadline = required(kv.get<number>(KEYS.debounceDeadline), KEYS.debounceDeadline);
+      const deadline = required(
+        kv.get<number>(KEYS.debounceDeadline),
+        KEYS.debounceDeadline,
+      );
       if (now < deadline) {
         await this.ctx.storage.setAlarm(deadline);
         return;
@@ -255,7 +266,10 @@ export abstract class DebounceAndLease<Env = unknown> extends DurableObject<Env>
     }
 
     if (state === "claimed") {
-      const leaseDeadline = required(kv.get<number>(KEYS.leaseDeadline), KEYS.leaseDeadline);
+      const leaseDeadline = required(
+        kv.get<number>(KEYS.leaseDeadline),
+        KEYS.leaseDeadline,
+      );
       if (now < leaseDeadline) {
         await this.ctx.storage.setAlarm(leaseDeadline);
         return;

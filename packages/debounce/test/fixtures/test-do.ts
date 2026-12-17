@@ -35,15 +35,22 @@ export class TestDebounceAndLease extends DebounceAndLease<Env> {
         const errors = kv.get<string[]>(ERRORS_KEY) ?? [];
         errors.push(err instanceof Error ? err.message : String(err));
         kv.put(ERRORS_KEY, errors);
-        if (this.onRunErrorShouldThrow) throw new Error("test-induced onRunError failure");
+        if (this.onRunErrorShouldThrow)
+          throw new Error("test-induced onRunError failure");
       },
       onExhausted: (key, reclaimCount) => {
         const kv = ctx.storage.kv;
-        kv.put(EXHAUSTED_CALL_COUNT_KEY, (kv.get<number>(EXHAUSTED_CALL_COUNT_KEY) ?? 0) + 1);
-        const events = kv.get<Array<{ key: string; reclaimCount: number }>>(EXHAUSTED_KEY) ?? [];
+        kv.put(
+          EXHAUSTED_CALL_COUNT_KEY,
+          (kv.get<number>(EXHAUSTED_CALL_COUNT_KEY) ?? 0) + 1,
+        );
+        const events =
+          kv.get<Array<{ key: string; reclaimCount: number }>>(EXHAUSTED_KEY) ??
+          [];
         events.push({ key, reclaimCount });
         kv.put(EXHAUSTED_KEY, events);
-        if (this.onExhaustedShouldThrow) throw new Error("test-induced onExhausted failure");
+        if (this.onExhaustedShouldThrow)
+          throw new Error("test-induced onExhausted failure");
       },
     };
     super(ctx, env, config);
@@ -82,9 +89,13 @@ export class TestDebounceAndLease extends DebounceAndLease<Env> {
     return this.ctx.storage.kv.get<string[]>(ERRORS_KEY) ?? [];
   }
 
-  async getExhaustedEvents(): Promise<Array<{ key: string; reclaimCount: number }>> {
+  async getExhaustedEvents(): Promise<
+    Array<{ key: string; reclaimCount: number }>
+  > {
     return (
-      this.ctx.storage.kv.get<Array<{ key: string; reclaimCount: number }>>(EXHAUSTED_KEY) ?? []
+      this.ctx.storage.kv.get<Array<{ key: string; reclaimCount: number }>>(
+        EXHAUSTED_KEY,
+      ) ?? []
     );
   }
 

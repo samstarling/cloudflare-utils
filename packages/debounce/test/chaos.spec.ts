@@ -44,7 +44,8 @@ function findIllegalOverlaps(key: string, records: ChaosRecord[]): Overlap[] {
     const a = sorted[i];
     if (!a) continue;
     const aEnd = a.endedAt ?? Number.POSITIVE_INFINITY; // no recorded end = crashed/still "open"
-    const aLeaseDeadline = a.startedAt + CHAOS_LEASE_DURATION_MS - MEASUREMENT_TOLERANCE_MS;
+    const aLeaseDeadline =
+      a.startedAt + CHAOS_LEASE_DURATION_MS - MEASUREMENT_TOLERANCE_MS;
 
     for (let j = i + 1; j < sorted.length; j++) {
       const b = sorted[j];
@@ -92,7 +93,9 @@ describe("chaos", () => {
     await Promise.all(stubs.map((stub) => stub.seed(nextSeed())));
 
     const clients = stubs.flatMap((stub) =>
-      Array.from({ length: CLIENTS_PER_KEY }, () => chaosClient(stub, mulberry32(nextSeed()))),
+      Array.from({ length: CLIENTS_PER_KEY }, () =>
+        chaosClient(stub, mulberry32(nextSeed())),
+      ),
     );
     await Promise.all(clients);
 
@@ -108,7 +111,9 @@ describe("chaos", () => {
       const history = await stub.getHistory();
       // Sanity check: the chaos actually drove executions, not a no-op test.
       expect(history.length).toBeGreaterThan(0);
-      allViolations.push(...findIllegalOverlaps(keys[i] ?? `chaos-${i}`, history));
+      allViolations.push(
+        ...findIllegalOverlaps(keys[i] ?? `chaos-${i}`, history),
+      );
     }
 
     expect(allViolations).toEqual([]);

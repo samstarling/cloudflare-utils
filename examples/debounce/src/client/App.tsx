@@ -115,7 +115,10 @@ export function App() {
     if (lastSince.current !== null && lastSince.current !== next.since) {
       const at = Date.now();
       setTransitions((prev) =>
-        [{ id: `state-${at}`, at, message: `-> ${next.state}` }, ...prev].slice(0, 20),
+        [{ id: `state-${at}`, at, message: `-> ${next.state}` }, ...prev].slice(
+          0,
+          20,
+        ),
       );
     }
     lastSince.current = next.since ?? null;
@@ -132,14 +135,17 @@ export function App() {
     return () => clearInterval(id);
   }, [key, refresh]);
 
-  const log = [...transitions, ...toLogEntries(runs)].sort((a, b) => b.at - a.at).slice(0, 20);
+  const log = [...transitions, ...toLogEntries(runs)]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 20);
 
   const now = Date.now();
   const remainingMs =
     status?.state === "pending" && status.debounceDeadline !== undefined
       ? Math.max(0, status.debounceDeadline - now)
       : undefined;
-  const elapsedMs = status?.state === "claimed" ? Math.max(0, now - status.since) : undefined;
+  const elapsedMs =
+    status?.state === "claimed" ? Math.max(0, now - status.since) : undefined;
 
   return (
     <div
@@ -153,12 +159,18 @@ export function App() {
     >
       <h1 style={{ fontSize: "1.5rem" }}>cloudflare-utils-debounce</h1>
       <p style={{ color: "#6b7280" }}>
-        Live demo — send signals, watch them debounce, then collapse into one exclusive run.
+        Live demo — send signals, watch them debounce, then collapse into one
+        exclusive run.
       </p>
 
       <label
         htmlFor="key-input"
-        style={{ display: "block", fontSize: "0.85rem", color: "#6b7280", marginTop: "1.5rem" }}
+        style={{
+          display: "block",
+          fontSize: "0.85rem",
+          color: "#6b7280",
+          marginTop: "1.5rem",
+        }}
       >
         Key
       </label>
@@ -177,7 +189,11 @@ export function App() {
       />
 
       <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-        <button type="button" onClick={() => callApi(key, "signal")} style={buttonStyle}>
+        <button
+          type="button"
+          onClick={() => callApi(key, "signal")}
+          style={buttonStyle}
+        >
           Send signal
         </button>
         <button
@@ -200,9 +216,22 @@ export function App() {
         {status ? (
           <>
             <StateBadge state={status.state} />
-            <div style={{ marginTop: "0.75rem", fontSize: "0.9rem", color: "#374151" }}>
-              <div>since {status.since !== undefined ? formatTime(status.since) : "never"}</div>
-              {remainingMs !== undefined && <div>runs in {(remainingMs / 1000).toFixed(1)}s</div>}
+            <div
+              style={{
+                marginTop: "0.75rem",
+                fontSize: "0.9rem",
+                color: "#374151",
+              }}
+            >
+              <div>
+                since{" "}
+                {status.since !== undefined
+                  ? formatTime(status.since)
+                  : "never"}
+              </div>
+              {remainingMs !== undefined && (
+                <div>runs in {(remainingMs / 1000).toFixed(1)}s</div>
+              )}
               {elapsedMs !== undefined && (
                 <div style={{ color: "#059669", fontWeight: 600 }}>
                   running for {(elapsedMs / 1000).toFixed(1)}s
@@ -221,11 +250,24 @@ export function App() {
       </div>
 
       <h2 style={{ fontSize: "1rem", marginTop: "2rem" }}>Activity</h2>
-      <ul style={{ listStyle: "none", padding: 0, fontSize: "0.85rem", color: "#374151" }}>
-        {log.length === 0 && <li style={{ color: "#9ca3af" }}>no activity yet</li>}
+      <ul
+        style={{
+          listStyle: "none",
+          padding: 0,
+          fontSize: "0.85rem",
+          color: "#374151",
+        }}
+      >
+        {log.length === 0 && (
+          <li style={{ color: "#9ca3af" }}>no activity yet</li>
+        )}
         {log.map((entry) => (
-          <li key={entry.id} style={entry.color ? { color: entry.color } : undefined}>
-            <span style={{ color: "#9ca3af" }}>{formatTime(entry.at)}</span> {entry.message}
+          <li
+            key={entry.id}
+            style={entry.color ? { color: entry.color } : undefined}
+          >
+            <span style={{ color: "#9ca3af" }}>{formatTime(entry.at)}</span>{" "}
+            {entry.message}
           </li>
         ))}
       </ul>

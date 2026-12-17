@@ -15,7 +15,8 @@ export class ExampleDebounceAndLease extends DebounceAndLease<Env> {
       // fires at all. 20s puts a visible ceiling on it: keep signalling and it runs anyway.
       maxWaitMs: 20_000,
       leaseDurationMs: 5_000,
-      onRunError: (error, key) => console.error(`run() failed for key "${key}":`, error),
+      onRunError: (error, key) =>
+        console.error(`run() failed for key "${key}":`, error),
     });
   }
 
@@ -36,12 +37,16 @@ export class ExampleDebounceAndLease extends DebounceAndLease<Env> {
     // This can run longer than leaseDurationMs, so it can genuinely be superseded by a reclaim
     // before it finishes — check before the side effect rather than let a stale write win.
     if (!this.isCurrentEpoch(epoch)) {
-      console.log(`[ExampleDebounceAndLease] epoch ${epoch} for key "${key}" was superseded`);
+      console.log(
+        `[ExampleDebounceAndLease] epoch ${epoch} for key "${key}" was superseded`,
+      );
       this.recordRunEnd(epoch, "superseded");
       return;
     }
     this.ctx.storage.kv.put(LAST_RUN_AT_KEY, Date.now());
-    console.log(`[ExampleDebounceAndLease] finished action for key "${key}" (epoch ${epoch})`);
+    console.log(
+      `[ExampleDebounceAndLease] finished action for key "${key}" (epoch ${epoch})`,
+    );
     this.recordRunEnd(epoch, "completed");
   }
 
@@ -50,7 +55,10 @@ export class ExampleDebounceAndLease extends DebounceAndLease<Env> {
   }
 
   private recordRunStart(epoch: number): void {
-    const runs: ExampleRun[] = [{ epoch, startedAt: Date.now() }, ...this.readRuns()];
+    const runs: ExampleRun[] = [
+      { epoch, startedAt: Date.now() },
+      ...this.readRuns(),
+    ];
     this.ctx.storage.kv.put(RUNS_KEY, runs.slice(0, MAX_RUNS));
   }
 
